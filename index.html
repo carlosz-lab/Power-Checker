@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>延長線用電安全檢測</title>
+<style>
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9e9e9a;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --green-bg:#eaf3de;--green-border:#639922;--green-text:#3b6d11;
+  --amber-bg:#faeeda;--amber-border:#ba7517;--amber-text:#854f0b;
+  --red-bg:#fcebeb;--red-border:#a32d2d;--red-text:#791f1f;
+  --blue-bg:#e8f0fb;--blue-border:#5578c8;--blue-text:#2a4a9e;
+  --warn-text:#854f0b;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1e1e1c;--bg2:#2a2a28;--bg3:#333330;
+    --text:#f0efe9;--text2:#a0a09a;--text3:#6e6e68;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --green-bg:#173404;--green-border:#3b6d11;--green-text:#c0dd97;
+    --amber-bg:#412402;--amber-border:#854f0b;--amber-text:#fac775;
+    --red-bg:#501313;--red-border:#791f1f;--red-text:#f7c1c1;
+    --blue-bg:#0f1e42;--blue-border:#3a5ab0;--blue-text:#a0b8f0;
+    --warn-text:#fac775;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding:24px 16px 48px;font-size:14px}
+.container{max-width:680px;margin:0 auto}
+.header{margin-bottom:20px}
+.header h1{font-size:18px;font-weight:500;margin-bottom:4px}
+.header p{font-size:13px;color:var(--text2);line-height:1.6}
+.card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:14px}
+.step-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-badge{width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--bg);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500}
+.step-sub{font-size:12px;color:var(--text2);margin-top:1px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:130px}
+.field label{font-size:13px;color:var(--text2)}
+.inp{width:100%;background:var(--bg);color:var(--text);border:.5px solid var(--border2);border-radius:var(--radius);padding:8px 10px;font-size:14px;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.inp:focus{box-shadow:0 0 0 3px rgba(128,128,128,0.12)}
+.inp.r{text-align:right}
+.sel-unit{width:100%;background:var(--bg2);color:var(--text);border:.5px solid var(--border);border-radius:var(--radius);padding:7px 6px;font-size:13px;font-weight:500;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointer}
+.sel-unit:focus{box-shadow:0 0 0 3px rgba(128,128,128,0.12)}
+.tip{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6}
+.reminder{display:flex;gap:9px;align-items:flex-start;background:var(--blue-bg);border:.5px solid var(--blue-border);border-radius:var(--radius);padding:9px 12px;margin-top:10px}
+.reminder-icon{font-size:13px;color:var(--blue-text);flex-shrink:0;margin-top:1px}
+.reminder-text{font-size:12px;color:var(--blue-text);line-height:1.6}
+.guide{margin-bottom:14px}
+.guide-title{font-size:12px;font-weight:500;margin-bottom:6px}
+.guide-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+.guide-list li{font-size:12px;color:var(--text2);line-height:1.5;padding-left:4px}
+.guide-list li span{font-weight:500;color:var(--text)}
+.guide-note{font-size:11px;color:var(--text2);margin-top:6px;line-height:1.6;padding:7px 10px;background:var(--bg2);border-radius:var(--radius)}
+.guide-warn{font-size:11px;color:var(--warn-text);margin-top:6px;line-height:1.6}
+.table-view{display:block}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:.5px solid var(--border)}
+th{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.05em;text-align:left;padding:6px 5px 8px;white-space:nowrap}
+th.r{text-align:right}th.c{text-align:center}
+td{padding:3px 3px;vertical-align:middle}
+td .inp{border:.5px solid var(--border)}
+td .inp:focus{border-color:var(--border2)}
+.num-cell{font-size:12px;color:var(--text2);text-align:center;width:26px}
+.va-col{font-size:12px;color:var(--text2);text-align:right;white-space:nowrap;padding-right:4px;min-width:64px}
+.del-cell{width:28px;text-align:center}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:3px 5px;border-radius:4px;line-height:1}
+.del-btn:hover{color:var(--red-text);background:var(--red-bg)}
+.vxa-wrap{display:flex;align-items:center;gap:3px}
+.vxa-wrap input{flex:1;min-width:0}
+.vxa-x{font-size:12px;color:var(--text2);flex-shrink:0}
+.card-view{display:none}
+.item-card{background:var(--bg2);border-radius:var(--radius);padding:11px;margin-bottom:8px}
+.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.item-label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.05em;text-transform:uppercase}
+.item-right{display:flex;align-items:center;gap:8px}
+.item-va{font-size:12px;color:var(--text2)}
+.item-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:2px 5px;border-radius:4px}
+.item-del:hover{color:var(--red-text);background:var(--red-bg)}
+.item-fields{display:flex;gap:8px;flex-wrap:wrap}
+.if{display:flex;flex-direction:column;gap:5px}
+.if label{font-size:11px;color:var(--text2)}
+.if-name{flex:1;min-width:150px}
+.if-unit{width:90px}
+.if-val{flex:1;min-width:80px}
+.item-inp{width:100%;background:var(--bg);color:var(--text);border:.5px solid var(--border2);border-radius:var(--radius);padding:9px 10px;font-size:15px;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.item-inp:focus{box-shadow:0 0 0 3px rgba(128,128,128,0.12)}
+.item-inp.r{text-align:right}
+.item-sel{width:100%;background:var(--bg);color:var(--text);border:.5px solid var(--border2);border-radius:var(--radius);padding:9px 8px;font-size:14px;font-weight:500;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointer}
+@media(max-width:540px){.table-view{display:none}.card-view{display:block}}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.add-btn{flex:1;font-size:13px;color:var(--text2);background:none;border:.5px dashed var(--border2);border-radius:var(--radius);padding:10px;cursor:pointer;text-align:center;font-family:inherit}
+.add-btn:hover{background:var(--bg2);color:var(--text)}
+.clear-btn{font-size:13px;color:var(--red-text);background:none;border:.5px solid var(--red-border);border-radius:var(--radius);padding:10px 14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.clear-btn:hover{background:var(--red-bg)}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:12px;text-align:center}
+.metric-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.metric-value{font-size:20px;font-weight:500}
+.metric-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.bar-outer{position:relative;background:var(--bg2);border-radius:var(--radius);height:12px;overflow:visible;margin:14px 0 22px}
+.bar-inner{height:12px;border-radius:var(--radius);transition:width .4s,background .4s;overflow:hidden;position:relative;z-index:1}
+.bar-limit-line{position:absolute;top:-4px;width:1.5px;height:20px;background:var(--text2);opacity:.4;left:80%;z-index:2}
+.bar-limit-label{position:absolute;top:16px;left:80%;font-size:10px;color:var(--text2);transform:translateX(-50%);white-space:nowrap}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-top:4px;display:none;gap:10px;align-items:flex-start}
+.banner-icon{font-size:18px;font-weight:600;flex-shrink:0}
+.banner-body{font-size:13px;line-height:1.65}
+.banner-body strong{display:block;font-size:14px;font-weight:500;margin-bottom:2px}
+.footer{font-size:11px;color:var(--text3);text-align:center;margin-top:24px;line-height:2}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>延長線用電安全檢測</h1>
+    <p>輸入延長線規格與已接電器，即時判斷是否超載。</p>
+  </div>
+
+  <div class="card">
+    <div class="step-header">
+      <div class="step-badge">1</div>
+      <div><div class="step-title">確認延長線規格</div><div class="step-sub">查看插頭側面或線身標籤</div></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>插座電壓</label>
+        <select class="inp" id="voltage">
+          <option value="110">110V（台灣標準）</option>
+          <option value="220">220V</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>延長線額定電流</label>
+        <select class="inp" id="amperage">
+          <option value="6">6A（細線）</option>
+          <option value="10" selected>10A（一般）</option>
+          <option value="15">15A（重型）</option>
+          <option value="custom">自行輸入...</option>
+        </select>
+      </div>
+      <div class="field" id="custom-amp-wrap" style="display:none">
+        <label>自訂電流（A）</label>
+        <input class="inp" type="number" id="custom-amp" min="1" max="30" value="10" placeholder="A數" inputmode="decimal">
+      </div>
+    </div>
+    <div class="reminder">
+      <div class="reminder-icon">ℹ</div>
+      <div class="reminder-text">預設為 10A，請務必核對實體標示再調整。常見規格為 10A 或 15A。</div>
+    </div>
+    <p class="tip" id="cord-tip"></p>
+  </div>
+
+  <div class="card">
+    <div class="step-header">
+      <div class="step-badge">2</div>
+      <div><div class="step-title">輸入已接電器</div><div class="step-sub">依電器標示選擇單位填寫</div></div>
+    </div>
+    <div class="guide">
+      <div class="guide-title">填寫優先順序（負載計算以 VA 為準）</div>
+      <ul class="guide-list">
+        <li>① 有標示 VA → 選 <span>VA</span>，最準確</li>
+        <li>② 標示 12V 1A 這類 → 選 <span>V×A</span>，分別填電壓與電流</li>
+        <li>③ 只有 A → 選 <span>A</span>，自動 × 插座電壓換算</li>
+        <li>④ 只有 W → 選 <span>W</span>，結果偏保守</li>
+      </ul>
+      <div class="guide-note">kW ＝ 千瓦（×1000）　mW ＝ 毫瓦（÷1000）　mA ＝ 毫安（×電壓÷1000）</div>
+      <div class="guide-warn">⚠ 含馬達或發熱元件的電器（吹風機、吸塵器、烤箱等），啟動瞬間電流遠大於標示值，建議保留更多餘裕。</div>
+    </div>
+    <div class="table-view">
+      <table>
+        <thead><tr>
+          <th class="c">#</th>
+          <th>電器名稱</th>
+          <th class="r" colspan="2">數值</th>
+          <th style="width:76px;padding-left:5px">單位</th>
+          <th class="r" style="width:68px">換算 VA</th>
+          <th style="width:28px"></th>
+        </tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="card-view" id="card-body"></div>
+    <div class="btn-row">
+      <button class="add-btn" id="add-btn">＋ 新增電器</button>
+      <button class="clear-btn" id="clear-btn">清除全部</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step-header">
+      <div class="step-badge">3</div>
+      <div><div class="step-title">安全判斷結果</div><div class="step-sub">即時計算，自動更新</div></div>
+    </div>
+    <div class="result-grid">
+      <div class="metric"><div class="metric-label">延長線額定</div><div class="metric-value" id="r-rated">—</div><div class="metric-sub" id="r-rated-a">—</div></div>
+      <div class="metric"><div class="metric-label">目前負載</div><div class="metric-value" id="r-total">0 W</div><div class="metric-sub" id="r-total-a">0 A</div></div>
+      <div class="metric"><div class="metric-label">剩餘容量</div><div class="metric-value" id="r-remain">—</div><div class="metric-sub" id="r-remain-a">—</div></div>
+    </div>
+    <div class="bar-outer">
+      <div class="bar-inner" id="result-bar" style="width:0%;background:#1D9E75"></div>
+      <div class="bar-limit-line"></div>
+      <div class="bar-limit-label">建議上限 80%</div>
+    </div>
+    <div class="banner" id="banner">
+      <div class="banner-icon" id="banner-icon"></div>
+      <div class="banner-body" id="banner-body"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    安全上限 ＝ 電壓 × 電流 × 80%　／　延長線電流標示於插頭或線身標籤<br>
+    本工具僅供參考，實際用電安全請依產品規格與專業建議為準
+  </div>
+
+</div>
+<script>
+var rows=[],uid=1;
+var UNITS=['W','VA','VxA','A','kW','mW','mA'];
+var ULABEL={W:'W',VA:'VA',VxA:'V×A',A:'A',kW:'kW',mW:'mW',mA:'mA'};
+
+function getAmp(){var s=document.getElementById('amperage');return s.value==='custom'?(parseFloat(document.getElementById('custom-amp').value)||10):parseFloat(s.value);}
+function getVolt(){return parseFloat(document.getElementById('voltage').value);}
+function getRated(){return getVolt()*getAmp();}
+function getSafeLimit(){return getRated()*0.8;}
+
+function toVA(r){
+  var v=getVolt(),n1=parseFloat(r.val1)||0,n2=parseFloat(r.val2)||0;
+  switch(r.unit){
+    case 'W':return n1;case 'VA':return n1;case 'VxA':return n1*n2;
+    case 'A':return n1*v;case 'kW':return n1*1000;
+    case 'mW':return n1/1000;case 'mA':return(n1/1000)*v;default:return 0;
+  }
+}
+
+function updateTip(){
+  document.getElementById('cord-tip').textContent='額定：'+getRated()+' W（'+getAmp()+' A）　建議安全上限（80%）：'+Math.round(getSafeLimit())+' W';
+  calc();
+}
+document.getElementById('voltage').addEventListener('change',updateTip);
+document.getElementById('amperage').addEventListener('change',function(){
+  document.getElementById('custom-amp-wrap').style.display=this.value==='custom'?'flex':'none';
+  updateTip();
+});
+document.getElementById('custom-amp').addEventListener('input',updateTip);
+
+function addRow(focus){
+  var id=uid++;
+  rows.push({id:id,name:'',unit:'W',val1:'',val2:''});
+  renderAll();calc();
+  if(focus){
+    var el=document.getElementById('rn-'+id)||document.getElementById('cn-'+id);
+    if(el){el.focus();el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  }
+}
+document.getElementById('add-btn').onclick=function(){addRow(true);};
+document.getElementById('clear-btn').onclick=function(){
+  if(!rows.length)return;
+  rows=[];uid=1;
+  addRow(false);
+};
+function deleteRow(id){
+  rows=rows.filter(function(r){return r.id!==id;});
+  if(rows.length===0)addRow(false);
+  else{renderAll();calc();}
+}
+function setField(id,field,val){
+  var r=rows.find(function(r){return r.id===id;});
+  if(!r)return;
+  r[field]=val;
+  if(field==='unit'){renderAll();}
+  else{calc();updateVALabel(r);}
+}
+function updateVALabel(r){
+  var va=toVA(r);
+  var txt=va>0?(va%1===0?va:parseFloat(va.toFixed(2)))+' VA':'—';
+  var el=document.getElementById('va-'+r.id);if(el)el.textContent=txt;
+  var cel=document.getElementById('cva-'+r.id);if(cel)cel.textContent=va>0?txt:'';
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function buildSel(id,selected,cls){
+  var opts=UNITS.map(function(u){return '<option value="'+u+'"'+(u===selected?' selected':'')+'>'+ULABEL[u]+'</option>';}).join('');
+  return '<select class="'+cls+'" onchange="setField('+id+',\'unit\',this.value)">'+opts+'</select>';
+}
+function valInputs(r){
+  if(r.unit==='VxA'){
+    return '<td><div class="vxa-wrap">'+
+      '<input class="inp r" type="number" id="rv1-'+r.id+'" value="'+esc(r.val1)+'" placeholder="V" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val1\',this.value)">'+
+      '<span class="vxa-x">×</span>'+
+      '<input class="inp r" type="number" id="rv2-'+r.id+'" value="'+esc(r.val2)+'" placeholder="A" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val2\',this.value)">'+
+      '</div></td><td></td>';
+  }
+  return '<td colspan="2"><input class="inp r" type="number" id="rv1-'+r.id+'" value="'+esc(r.val1)+'" placeholder="0" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val1\',this.value)"></td>';
+}
+function cardValInputs(r){
+  if(r.unit==='VxA'){
+    return '<div class="if if-val"><label>電壓（V）</label><input class="item-inp r" type="number" id="cv1-'+r.id+'" value="'+esc(r.val1)+'" placeholder="V" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val1\',this.value)"></div>'+
+           '<div class="if if-val"><label>電流（A）</label><input class="item-inp r" type="number" id="cv2-'+r.id+'" value="'+esc(r.val2)+'" placeholder="A" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val2\',this.value)"></div>';
+  }
+  return '<div class="if if-val"><label>數值</label><input class="item-inp r" type="number" id="cv1-'+r.id+'" value="'+esc(r.val1)+'" placeholder="0" min="0" inputmode="decimal" oninput="setField('+r.id+',\'val1\',this.value)"></div>';
+}
+function renderAll(){
+  document.getElementById('table-body').innerHTML=rows.map(function(r,i){
+    return '<tr>'+
+      '<td class="num-cell">'+(i+1)+'</td>'+
+      '<td><input class="inp" type="text" id="rn-'+r.id+'" value="'+esc(r.name)+'" placeholder="電器名稱" oninput="setField('+r.id+',\'name\',this.value)"></td>'+
+      valInputs(r)+
+      '<td style="padding-left:4px">'+buildSel(r.id,r.unit,'sel-unit')+'</td>'+
+      '<td class="va-col" id="va-'+r.id+'">—</td>'+
+      '<td class="del-cell"><button class="del-btn" onclick="deleteRow('+r.id+')" title="刪除">✕</button></td>'+
+      '</tr>';
+  }).join('');
+  document.getElementById('card-body').innerHTML=rows.map(function(r,i){
+    return '<div class="item-card">'+
+      '<div class="item-top">'+
+        '<span class="item-label">電器 '+(i+1)+'</span>'+
+        '<div class="item-right"><span class="item-va" id="cva-'+r.id+'"></span>'+
+        '<button class="item-del" onclick="deleteRow('+r.id+')">✕</button></div>'+
+      '</div>'+
+      '<div class="item-fields">'+
+        '<div class="if if-name"><label>電器名稱</label><input class="item-inp" type="text" id="cn-'+r.id+'" value="'+esc(r.name)+'" placeholder="輸入電器名稱" oninput="setField('+r.id+',\'name\',this.value)"></div>'+
+        '<div class="if if-unit"><label>單位</label>'+buildSel(r.id,r.unit,'item-sel')+'</div>'+
+        cardValInputs(r)+
+      '</div></div>';
+  }).join('');
+  rows.forEach(function(r){updateVALabel(r);});
+}
+function calc(){
+  var totalVA=rows.reduce(function(s,r){return s+toVA(r);},0);
+  var rated=getRated(),safe=getSafeLimit();
+  var pct=rated>0?Math.min(Math.round(totalVA/rated*100),100):0;
+  var remain=safe-totalVA;
+  var totalA=getVolt()>0?totalVA/getVolt():0;
+  var remainA=getVolt()>0?remain/getVolt():0;
+  document.getElementById('r-rated').textContent=rated+' W';
+  document.getElementById('r-rated-a').textContent=getAmp()+' A';
+  document.getElementById('r-total').textContent=Math.round(totalVA)+' W';
+  document.getElementById('r-total-a').textContent=totalA.toFixed(1)+' A';
+  document.getElementById('r-remain').textContent=remain>=0?Math.round(remain)+' W':'超載 '+Math.round(Math.abs(remain))+' W';
+  document.getElementById('r-remain-a').textContent=remain>=0?remainA.toFixed(1)+' A':'—';
+  var bar=document.getElementById('result-bar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct>=100?'#E24B4A':pct>=80?'#EF9F27':'#1D9E75';
+  var banner=document.getElementById('banner'),icon=document.getElementById('banner-icon'),body=document.getElementById('banner-body');
+  var hasData=rows.some(function(r){return toVA(r)>0;});
+  if(!hasData){banner.style.display='none';return;}
+  banner.style.display='flex';
+  if(totalVA>safe&&safe>0){
+    setBanner(banner,icon,body,'var(--red-bg)','var(--red-border)','var(--red-text)','✕',
+      '<strong>危險：超載 '+Math.round(Math.abs(remain))+' W</strong>請立即減少電器，或更換較高安培數的延長線。長時間超載可能造成線材過熱、跳電或起火。');
+  }else if(pct>=80){
+    setBanner(banner,icon,body,'var(--amber-bg)','var(--amber-border)','var(--amber-text)','!',
+      '<strong>警告：已達 '+pct+'%，接近建議上限</strong>目前仍安全，但請勿再新增電器，並注意延長線是否有發熱現象。');
+  }else{
+    setBanner(banner,icon,body,'var(--green-bg)','var(--green-border)','var(--green-text)','✓',
+      '<strong>安全：負載正常（'+pct+'%）</strong>建議上限剩餘 '+Math.round(remain)+' W（'+remainA.toFixed(1)+' A），新增電器前請確認不超過此數值。');
+  }
+}
+function setBanner(b,i,t,bg,bd,c,ic,html){
+  b.style.background=bg;b.style.border='.5px solid '+bd;
+  i.style.color=c;i.textContent=ic;t.style.color=c;t.innerHTML=html;
+}
+addRow(false);addRow(false);
+updateTip();
+</script>
+</body>
+</html>
